@@ -1,0 +1,30 @@
+title: Potential LSASS Process Access
+id: 8a9c1f2e-3b4d-4e5f-8a1b-2c3d4e5f6a7b
+status: experimental
+description: Detects Sysmon process access events targeting LSASS for credential access triage.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+author: Fabricio Quesada Araya
+date: 2026-09-18
+modified: 2026-12-12
+logsource:
+    product: windows
+    service: sysmon
+detection:
+    selection:
+        EventID: 10
+        TargetImage|endswith: '\lsass.exe'
+    condition: selection
+fields:
+    - SourceImage
+    - TargetImage
+    - GrantedAccess
+    - CallTrace
+    - User
+falsepositives:
+    - Legitimate access from Windows components, endpoint security products, or diagnostic tools
+level: medium
+tags:
+    - attack.credential-access
+    - attack.t1003.001

@@ -1,0 +1,2 @@
+index="ad_lab" host="DC01" source="XmlWinEventLog:Security" EventCode=4768 TicketEncryptionType="0x17" PreAuthType="0"
+| table _time host TargetUserName TicketEncryptionType PreAuthType IpAddress Status

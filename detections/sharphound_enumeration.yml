@@ -1,0 +1,40 @@
+title: Potential SharpHound Execution or BloodHound Archive Creation
+id: 4f6a8c2e-9d1b-4e3f-8a5c-2b4d6e8f1a3c
+status: experimental
+description: Detects SharpHound-related process attributes or creation of a ZIP archive with a BloodHound filename suffix.
+references:
+    - https://attack.mitre.org/techniques/T1087/002/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+author: Fabricio Quesada Araya
+date: 2026-09-15
+modified: 2026-12-12
+logsource:
+    product: windows
+    service: sysmon
+detection:
+    selection_process_name:
+        EventID: 1
+        OriginalFileName: 'SharpHound.exe'
+    selection_process_cli:
+        EventID: 1
+        CommandLine|contains:
+            - 'SharpHound'
+            - 'Invoke-BloodHound'
+    selection_archive:
+        EventID: 11
+        TargetFilename|endswith: '_BloodHound.zip'
+    condition: 1 of selection_*
+fields:
+    - Image
+    - OriginalFileName
+    - CommandLine
+    - TargetFilename
+    - ParentImage
+    - User
+falsepositives:
+    - Authorized internal assessments or security exercises
+    - Unrelated archives using the same filename suffix
+level: medium
+tags:
+    - attack.discovery
+    - attack.t1087.002

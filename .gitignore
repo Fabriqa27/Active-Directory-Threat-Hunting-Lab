@@ -1,0 +1,44 @@
+# Local preparation and originals
+/_revision-privada*/
+/reocr/
+/originales/
+/candidatas/
+/staging/
+/private/
+/tmp/
+/exports/
+
+# Local credentials and raw or binary artifacts
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.log
+*.evtx
+*.evt
+*.jsonl
+*.dmp
+*.mdmp
+*.pcap
+*.pcapng
+*.kirbi
+*.ccache
+*.ntlm
+*.hash
+*.exe
+*.dll
+*.msi
+*.zip
+*.7z
+*.rar
+*.mp4
+*.mov
+
+# Temporary editor and OS files
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

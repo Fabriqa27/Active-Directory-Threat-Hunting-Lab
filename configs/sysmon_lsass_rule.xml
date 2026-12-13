@@ -1,0 +1,6 @@
+<!-- Example fragment only. Merge into the existing EventFiltering block. Do not deploy standalone. -->
+<RuleGroup name="LSASS_Access_Detection" groupRelation="or">
+  <ProcessAccess onmatch="include">
+    <TargetImage condition="is">C:\Windows\system32\lsass.exe</TargetImage>
+  </ProcessAccess>
+</RuleGroup>

@@ -1,0 +1,7 @@
+index="ad_lab" source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+(
+  (EventCode=1 (OriginalFileName="SharpHound.exe" OR CommandLine="*SharpHound*" OR CommandLine="*Invoke-BloodHound*"))
+  OR
+  (EventCode=11 TargetFilename="*_BloodHound.zip")
+)
+| table _time host EventCode Image OriginalFileName CommandLine TargetFilename ParentImage User

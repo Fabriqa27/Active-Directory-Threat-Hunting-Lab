@@ -1,0 +1,31 @@
+title: Potential AS-REP Roasting With RC4
+id: 7b2e9d3a-1c4f-4a8e-9b2d-3e4f5a6b7c8d
+status: experimental
+description: Detects Windows Security event 4768 with pre-authentication type 0 and RC4 ticket encryption for AS-REP roasting triage.
+references:
+    - https://attack.mitre.org/techniques/T1558/004/
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768
+author: Fabricio Quesada Araya
+date: 2026-09-18
+modified: 2026-12-12
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        TicketEncryptionType: '0x17'
+        PreAuthType: '0'
+    condition: selection
+fields:
+    - TargetUserName
+    - TicketEncryptionType
+    - PreAuthType
+    - IpAddress
+    - Status
+falsepositives:
+    - Legitimate legacy accounts or workflows using RC4 without Kerberos pre-authentication
+level: high
+tags:
+    - attack.credential-access
+    - attack.t1558.004
