@@ -10,19 +10,9 @@ I built an Active Directory lab in VirtualBox to investigate LSASS access, Kerbe
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Lab["VirtualBox NAT Network · 10.10.10.0/24"]
-        WS["Windows 10 Pro<br/>Workstation · 10.10.10.20"]
-        DC["Windows Server 2022 Core<br/>DC01 · 10.10.10.10"]
-        SOC["Ubuntu Server<br/>Splunk Enterprise · 10.10.10.30"]
-        WS -->|"DNS · LDAP · Kerberos"| DC
-        WS -->|"Sysmon + Windows logs · UF · TCP 9997"| SOC
-        DC -->|"Windows logs · UF · TCP 9997"| SOC
-    end
-```
+![Lab architecture. The workstation and DC01 forward telemetry to Splunk on Ubuntu-SOC inside a VirtualBox NAT Network.](architecture/lab-architecture.png)
 
-DC01 provides AD DS and DNS for `tecno.local`. Ubuntu-SOC hosts Splunk Enterprise **10.4.2**, Splunk Web on `8000`, and the `ad_lab` index. The diagram summarizes the main observed flows. The [topology notes](architecture/lab-topology.md) describe the scope of the design.
+DC01 provides AD DS and DNS for `tecno.local`. Ubuntu-SOC hosts Splunk Enterprise **10.4.2**, Splunk Web on port `8000`, and the `ad_lab` index. The diagram distinguishes controlled emulation from telemetry flows. LDAP and Kerberos port numbers are service references. See the [lab topology](architecture/lab-topology.md) for the simplified diagram, editable source, and scope of the checks.
 
 ## Implementation
 
