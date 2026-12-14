@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Lab Architecture" id="qwwxPshG0823Sa2usX_P">
+    <mxGraphModel dx="1310" dy="724" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1310" pageHeight="724" math="0" shadow="0" background="#0D131D" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="canvas_background" parent="1" vertex="1" value="" style="rounded=0;html=1;fillColor=#0D131D;strokeColor=none;movable=0;editable=0;resizable=0;deletable=0;pointerEvents=0;" connectable="0">
+          <mxGeometry as="geometry" x="0" y="0" width="1310" height="724" />
+        </mxCell>
+        <mxCell id="redteamer" parent="1" style="shape=actor;html=1;fillColor=#263343;strokeColor=#BAC7D8;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="65" width="52" x="278" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="labnet" parent="1" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;fillColor=#131B28;strokeColor=#596B82;strokeWidth=2;dashed=1;dashPattern=6 5;verticalAlign=top;spacingTop=15;container=1;collapsible=0;fontFamily=Arial;" value="&lt;div&gt;&lt;span style=&quot;font-size:23px;color:#F1F5FA;font-weight:bold;&quot;&gt;Lab network · 10.10.10.0/24&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:3px;&quot;&gt;&lt;span style=&quot;font-size:14px;color:#B6C4D5;&quot;&gt;VirtualBox NAT Network&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="537" width="1214" x="48" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="win10" parent="labnet" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#32271C;strokeColor=#F2B75F;strokeWidth=2;align=left;verticalAlign=top;spacingTop=14;spacingLeft=16;spacingRight=14;fontFamily=Arial;fontSize=15;fontColor=#E1E8F1;" value="&lt;div&gt;&lt;span style=&quot;font-size:18px;color:#F1F5FA;font-weight:bold;&quot;&gt;Workstation · Assume Breach&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:4px;&quot;&gt;&lt;span style=&quot;font-size:14px;color:#B6C4D5;&quot;&gt;Windows 10 Pro · 10.10.10.20&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #F2B75F;margin:9px 0 6px 0;&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:13px;color:#F2B75F;font-weight:bold;&quot;&gt;STANDARD SESSION&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;SharpHound and Rubeus&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:8px;&quot;&gt;&lt;span style=&quot;font-size:13px;color:#F2B75F;font-weight:bold;&quot;&gt;SEPARATE ADMIN SESSION&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Local LSASS access · Mimikatz&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Pre-existing administrative privileges&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:8px;&quot;&gt;&lt;span style=&quot;font-size:13px;color:#F2B75F;font-weight:bold;&quot;&gt;TELEMETRY&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Sysmon · SwiftOnSecurity baseline&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Splunk Universal Forwarder&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="264" width="314" x="103" y="89" as="geometry" />
+        </mxCell>
+        <mxCell id="dc01" parent="labnet" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#202E43;strokeColor=#8DBDFA;strokeWidth=2;align=left;verticalAlign=top;spacingTop=14;spacingLeft=16;spacingRight=14;fontFamily=Arial;fontSize=15;fontColor=#E1E8F1;" value="&lt;div&gt;&lt;span style=&quot;font-size:18px;color:#F1F5FA;font-weight:bold;&quot;&gt;Domain controller · DC01&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:4px;&quot;&gt;&lt;span style=&quot;font-size:14px;color:#B6C4D5;&quot;&gt;Windows Server 2022 Core · 10.10.10.10&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #8DBDFA;margin:9px 0 6px 0;&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:13px;color:#8DBDFA;font-weight:bold;&quot;&gt;DIRECTORY AND DNS&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;AD DS · DNS · tecno.local&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:8px;&quot;&gt;&lt;span style=&quot;font-size:13px;color:#8DBDFA;font-weight:bold;&quot;&gt;SYNTHETIC DIRECTORY&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Population tool · BadBlood&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;2,492 users observed in Active Directory&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:8px;&quot;&gt;&lt;span style=&quot;font-size:13px;color:#8DBDFA;font-weight:bold;&quot;&gt;TELEMETRY&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:1px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Splunk Universal Forwarder&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="264" width="310" x="812" y="89" as="geometry" />
+        </mxCell>
+        <mxCell id="splunk" parent="labnet" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#202E26;strokeColor=#9ADA9B;strokeWidth=2;align=left;verticalAlign=top;spacingTop=14;spacingLeft=16;spacingRight=14;fontFamily=Arial;fontSize=15;fontColor=#E1E8F1;" value="&lt;div&gt;&lt;span style=&quot;font-size:18px;color:#F1F5FA;font-weight:bold;&quot;&gt;SIEM · Ubuntu-SOC&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:4px;&quot;&gt;&lt;span style=&quot;font-size:14px;color:#B6C4D5;&quot;&gt;Ubuntu Server · 10.10.10.30&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;border-top:1px solid #9ADA9B;margin:9px 0 6px 0;&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Splunk Enterprise 10.4.2 · index ad_lab&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:5px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Splunk Web · TCP 8000&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:3px;&quot;&gt;&lt;span style=&quot;font-size:15px;color:#E1E8F1;&quot;&gt;Forwarder receiver · TCP 9997&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="146" width="324" x="445" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ldap" edge="1" parent="labnet" source="win10" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#F38B8B;fontColor=#F38B8B;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" target="dc01" value="SharpHound · LDAP (389)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_asrep" edge="1" parent="labnet" source="win10" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#F38B8B;fontColor=#F38B8B;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;exitX=1;exitY=0.48;entryX=0;entryY=0.48;" target="dc01" value="Rubeus · Kerberos (88)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mimikatz" edge="1" parent="labnet" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#F38B8B;fontColor=#F38B8B;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;edgeStyle=segmentEdgeStyle;entryX=0;entryY=0.84;" target="win10" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="103" y="244" as="sourcePoint" />
+            <Array as="points">
+              <mxPoint x="22" y="244" />
+              <mxPoint x="22" y="311" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sysmon" edge="1" parent="labnet" source="win10" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#8DBDFA;fontColor=#8DBDFA;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;exitX=0.46;exitY=1;entryX=0;entryY=0.45;" target="splunk" value="Sysmon + Windows logs&lt;br&gt;TCP 9997">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dc_tel" edge="1" parent="labnet" source="dc01" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#8DBDFA;fontColor=#8DBDFA;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;exitX=0.55;exitY=1;entryX=1;entryY=0.45;" target="splunk" value="Windows logs&lt;br&gt;TCP 9997">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_exec" edge="1" parent="1" source="redteamer" style="html=1;endArrow=block;endFill=1;endSize=9;strokeWidth=2.4;strokeColor=#BAC7D8;fontColor=#BAC7D8;fontFamily=Arial;fontSize=15;fontStyle=1;labelBackgroundColor=#131B28;dashed=1;dashPattern=5 5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="win10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;arcSize=14;fillColor=#172131;strokeColor=#405069;strokeWidth=1.5;html=1;whiteSpace=wrap;" value="" vertex="1" connectable="0">
+          <mxGeometry height="92" width="318" x="920" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="operator_label" parent="1" vertex="1" value="&lt;div&gt;&lt;span style=&quot;font-size:18px;color:#F1F5FA;font-weight:bold;&quot;&gt;Authorized Red Team operator&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;margin-top:4px;&quot;&gt;&lt;span style=&quot;font-size:14px;color:#B6C4D5;&quot;&gt;Controlled lab exercises&lt;/span&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=14;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="350" y="27" width="340" height="57" />
+        </mxCell>
+        <mxCell id="local_access_label" parent="labnet" vertex="1" value="&lt;div&gt;&lt;span style=&quot;font-size:12px;color:#F38B8B;font-weight:bold;&quot;&gt;Local&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:12px;color:#F38B8B;font-weight:bold;&quot;&gt;LSASS access&lt;/span&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="29" y="259" width="70" height="31" />
+        </mxCell>
+        <mxCell id="legend_line_0" edge="1" parent="1" style="endArrow=none;startArrow=none;strokeColor=#F38B8B;strokeWidth=2.4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="937" y="53" as="sourcePoint" />
+            <mxPoint x="980" y="53" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend_label_0" parent="1" vertex="1" value="&lt;span style=&quot;font-size:15px;color:#F1F5FA;&quot;&gt;Controlled emulation&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=14;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="994" y="43" width="224" height="20" />
+        </mxCell>
+        <mxCell id="legend_line_1" edge="1" parent="1" style="endArrow=none;startArrow=none;strokeColor=#8DBDFA;strokeWidth=2.4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="937" y="78" as="sourcePoint" />
+            <mxPoint x="980" y="78" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend_label_1" parent="1" vertex="1" value="&lt;span style=&quot;font-size:15px;color:#F1F5FA;&quot;&gt;SIEM telemetry&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=14;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="994" y="68" width="224" height="20" />
+        </mxCell>
+        <mxCell id="legend_line_2" edge="1" parent="1" style="endArrow=none;startArrow=none;strokeColor=#BAC7D8;strokeWidth=2.4;dashed=1;dashPattern=5 5;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="937" y="103" as="sourcePoint" />
+            <mxPoint x="980" y="103" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend_label_2" parent="1" vertex="1" value="&lt;span style=&quot;font-size:15px;color:#F1F5FA;&quot;&gt;Operator activity&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=14;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="994" y="93" width="224" height="20" />
+        </mxCell>
+        <mxCell id="scope_note" parent="1" vertex="1" value="&lt;span style=&quot;font-size:13px;color:#B6C4D5;&quot;&gt;LDAP and Kerberos ports are service references. Packet traffic was not measured.&lt;/span&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=13;fontColor=#E1E8F1;">
+          <mxGeometry as="geometry" x="65" y="692" width="1180" height="20" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

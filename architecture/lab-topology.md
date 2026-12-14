@@ -1,5 +1,7 @@
 # Topología del laboratorio
 
+El [diagrama detallado](lab-architecture.png) muestra los flujos de emulación controlada y telemetría. El [archivo editable de Draw.io](lab-architecture.drawio) conserva la arquitectura original del laboratorio. Los puertos de LDAP y Kerberos identifican servicios de referencia.
+
 ```mermaid
 flowchart LR
     subgraph Lab["VirtualBox NAT Network · 10.10.10.0/24"]

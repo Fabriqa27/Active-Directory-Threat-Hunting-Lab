@@ -10,19 +10,9 @@ Monté un laboratorio de Active Directory en VirtualBox para investigar señales
 
 ## Arquitectura
 
-```mermaid
-flowchart LR
-    subgraph Lab["VirtualBox NAT Network · 10.10.10.0/24"]
-        WS["Windows 10 Pro<br/>Workstation · 10.10.10.20"]
-        DC["Windows Server 2022 Core<br/>DC01 · 10.10.10.10"]
-        SOC["Ubuntu Server<br/>Splunk Enterprise · 10.10.10.30"]
-        WS -->|"DNS · LDAP · Kerberos"| DC
-        WS -->|"Sysmon + Windows logs · UF · TCP 9997"| SOC
-        DC -->|"Windows logs · UF · TCP 9997"| SOC
-    end
-```
+![Arquitectura del laboratorio. La estación y DC01 envían telemetría a Splunk en Ubuntu-SOC dentro de una red NAT de VirtualBox.](architecture/lab-architecture.png)
 
-DC01 presta AD DS y DNS para `tecno.local`. Ubuntu-SOC aloja Splunk Enterprise **10.4.2**, Splunk Web en `8000` y el índice `ad_lab`. El esquema resume los flujos principales observados. La [topología detallada](architecture/lab-topology.md) recoge el alcance del diseño.
+DC01 proporciona AD DS y DNS para `tecno.local`. Ubuntu-SOC aloja Splunk Enterprise **10.4.2**, Splunk Web en el puerto `8000` y el índice `ad_lab`. El diagrama distingue las emulaciones controladas y los flujos de telemetría. Los puertos de LDAP y Kerberos son referencias de servicio. Consulta la [topología del laboratorio](architecture/lab-topology.md) para ver la versión simplificada, el archivo editable y el alcance de las comprobaciones.
 
 ## Implementación
 
