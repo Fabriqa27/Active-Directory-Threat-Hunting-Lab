@@ -2,126 +2,119 @@
 
 [Español](README.md) · [English](README.en.md)
 
-In my own controlled, authorized Active Directory lab, I investigated three security signals in Splunk involving LSASS, Kerberos, and SharpHound. I built the environment in VirtualBox, configured log forwarding with Sysmon and Splunk Universal Forwarder, and wrote SPL searches and Sigma rules based on historical observations. The work covers log ingestion, Windows event triage, detection design, and hardening checks.
+I built an Active Directory lab in VirtualBox to investigate LSASS access, Kerberos authentication, and SharpHound enumeration. I collected Windows telemetry in Splunk, wrote SPL searches and experimental Sigma rules, and documented what the hardening checks showed.
 
-The screenshots were sanitized to protect sensitive data. The captions identify continuous crops, composites made from regions of the same screenshot, and the use of privacy masks.
+**Technologies** VirtualBox · Windows Server / AD DS · Windows 10 · Ubuntu Server · Splunk Enterprise / Universal Forwarder · Sysmon · SPL · Sigma
 
-## Lab architecture
+[Architecture](#architecture) · [Implementation](#implementation) · [Investigations](#investigations) · [Hardening](#hardening) · [Validation](#validation) · [Lessons](#lessons) · [Credits](#credits)
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Lab["VirtualBox NAT Network 10.10.10.0/24"]
-        WS["Workstation<br/>10.10.10.20"]
-        DC["DC01<br/>10.10.10.10"]
-        SOC["Ubuntu-SOC<br/>10.10.10.30"]
-        WS -->|"LDAP / Kerberos"| DC
-        WS -->|"Sysmon via Universal Forwarder · TCP 9997"| SOC
-        DC -->|"Windows Security via Universal Forwarder · TCP 9997"| SOC
+    subgraph Lab["VirtualBox NAT Network · 10.10.10.0/24"]
+        WS["Windows 10 Pro<br/>Workstation · 10.10.10.20"]
+        DC["Windows Server 2022 Core<br/>DC01 · 10.10.10.10"]
+        SOC["Ubuntu Server<br/>Splunk Enterprise · 10.10.10.30"]
+        WS -->|"DNS · LDAP · Kerberos"| DC
+        WS -->|"Sysmon + Windows logs · UF · TCP 9997"| SOC
+        DC -->|"Windows logs · UF · TCP 9997"| SOC
     end
 ```
 
-| Asset | IP | Documented role |
-| --- | --- | --- |
-| DC01 | `10.10.10.10` | Windows Server 2022 Core, AD DS and DNS for `tecno.local` |
-| Workstation | `10.10.10.20` | Domain-joined Windows 10 Pro, Sysmon and Splunk Universal Forwarder |
-| Ubuntu-SOC | `10.10.10.30` | Ubuntu Server, Splunk Enterprise, TCP receiver on `9997` and index `ad_lab` |
+DC01 provides AD DS and DNS for `tecno.local`. Ubuntu-SOC hosts Splunk Enterprise **10.4.2**, Splunk Web on `8000`, and the `ad_lab` index. The diagram summarizes the main observed flows. The [topology notes](architecture/lab-topology.md) describe the scope of the design.
 
-The NAT Network allows internal communication and can allow outbound traffic. The [architecture notes](architecture/lab-topology.md) describe the documented flows and their limits.
+## Implementation
 
-## 1. Infrastructure and BadBlood
+The [implementation guide](configs/README.en.md) follows eleven stages from VirtualBox and domain join through ingestion checks. It covers the `9997/TCP` receiver, DC01 inputs, and Sysmon setup.
 
-After populating the directory with BadBlood, the counts showed 2,492 users, 547 groups, 223 organizational units, and 101 computers. These were the directory totals at that point. A breakdown by origin is pending.
+**2,492 users · 547 groups · 223 OUs · 101 computers**
 
-![Active Directory counts for users, groups, organizational units, and computers](screenshots/01-infra-recuentos-directorio.png)
+These are the observed directory totals. The notes and screenshots document population with BadBlood. Attributing each object to the script would require a pre-run baseline.
 
-*Composite of four regions from a single screenshot of the directory counts.*
+![Four Active Directory count queries in PowerShell](screenshots/01-infra-recuentos-directorio.png)
 
-## 2. Ingestion and telemetry
+*The console preserves each command and the total for its object class.*
 
-Splunk Enterprise 10.4.2 received events from the workstation's Sysmon Operational channel and DC01's Security log in `ad_lab`. The 61 events are the results of the historical search in the screenshot, whose details include the Sysmon Operational channel. Forwarder versions, add-ons, and the effective `useACK` setting remain unconfirmed.
+On DC01, the TCP test to Ubuntu-SOC returned `True`. The installer command shows the receiver, and the service appears as `Running`.
 
-![Historical Splunk search showing 61 events and the Sysmon Operational channel](screenshots/07-telemetry-splunk-sysmon-operational.png)
+![DC01 console showing the TCP test, MSI command, and forwarder status](screenshots/18-telemetry-dc-receptor-tcp.png)
 
-*Composite of two regions from a single screenshot. The query and event details were excluded.*
+*This screenshot brings together the visible installation settings and the check on port 9997.*
 
-![Sysmon installer showing schemas 4.50 and 4.91 and service startup messages](screenshots/08-telemetry-instalacion-sysmon.png)
+![Splunk Search showing a Sysmon histogram and a table with 394 events](screenshots/14-telemetry-splunk-sysmon-394.png)
 
-*Continuous crop of the installation. It shows schema 4.50 for the loaded file, Sysmon schema 4.91, and driver and service startup.*
+*This search filtered the Sysmon channel to EventCode=1. The guide retains the separate 61-match view and the 24,242-event inventory.*
 
-SwiftOnSecurity was the documented configuration baseline. The [Sysmon fragment](configs/sysmon_lsass_rule.xml) illustrates a `ProcessAccess` include rule. The [configuration notes](configs/README.md) cover the deployed XML and integration status.
+The screenshots preserve continuous regions of the lab, which includes synthetic data generated with BadBlood. The author confirmed that the accounts shown in full are fictional. Opaque masks protect sensitive content and the operational options withheld from the screenshots.
 
-## 3. Controlled emulation
+## Investigations
 
-During *Assume Breach* I used a standard domain session for SharpHound and Rubeus. For the separate Mimikatz test, I signed out and used a domain administrator account I had controlled since setting up AD. The session change and preexisting privileges are recorded as direct author confirmation. Historical evidence corroborates LDAP activity, AS-REP responses, and the elevated console used for the LSASS test. Authentication material remains private.
-
-![SharpHound reports 3,603 processed objects and collection completion](screenshots/09-redteam-sharphound-salida-consola.png)
-
-*Composite of two lines from the same console. The count is progress reported by SharpHound. Counting unique accounts or measuring coverage requires further evidence.*
-
-![SharpHound ZIP listing with seven JSON file types](screenshots/10-redteam-sharphound-listado-zip.png)
-
-*Continuous crop with a mask over filename prefixes. The listing establishes the seven file types. Their contents still need verification.*
-
-## 4. Investigations and detections
-
-| Investigation | Documented activity | Observed events or results | Structural validation and conversion | Pending empirical test |
-| --- | --- | --- | --- | --- |
-| LSASS · [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | Separate exercise with preexisting administrative privileges | Historical search showing `EventCode=10` and three events | [Experimental Sigma](detections/lsass_process_access.yml) · SPL generated | Test the rule and the [lab SPL](queries/lsass_access.spl) against events with process access fields |
-| AS-REP Roasting · [T1558.004](https://attack.mitre.org/techniques/T1558/004/) | AS-REP responses from the standard session | Security 4768 and separate RC4 and AES256 samples | [Experimental Sigma](detections/asrep_roasting_rc4.yml) · SPL generated | Test the rule and the [lab SPL](queries/asrep_roasting.spl) with RC4 and `PreAuthType=0` on the same event |
-| SharpHound · [T1087.002](https://attack.mitre.org/techniques/T1087/002/) | LDAP collection and output file listing | A visible `SharpHound.exe` row in the historical Sysmon 1 search | [Experimental Sigma](detections/sharphound_enumeration.yml) · SPL generated | Test the rule and the [lab SPL](queries/sharphound_enumeration.spl), including the new Sysmon 11 branch |
-
-Sigma CLI reported zero rule or condition errors and five warnings. Four concern specific Sysmon sources and one concerns the numeric string in `PreAuthType`. It converted all three rules to SPL. The [detection notes](detections/README.md) explain those decisions, the local filters, and the coverage limits.
+I ran SharpHound and Rubeus from a standard domain session in the authorized lab. For the separate Mimikatz test, I switched to an administrative account I already controlled. The session change and source of privilege are recorded as author confirmation. Authentication material stayed private.
 
 ### LSASS process access
 
-The crop retains the event code and visible result count. Identifying the target process or attributing the events to Mimikatz requires additional fields. Windows and security software also generate legitimate access to LSASS.
+The [three-event search](screenshots/05-blueteam-sysmon-acceso-lsass.png) preserves the historical `EventCode=10` filter targeting `lsass.exe`. A separate search returned **29 results** with `SourceImage`, `TargetImage`, `GrantedAccess`, and `CallTrace` projected. Visible rows include `svchost.exe` and `Sysmon64.exe` targeting LSASS. Those fields support triage. Attributing the activity to a specific tool requires further evidence.
 
-![Splunk search showing EventCode 10 and three events](screenshots/05-blueteam-sysmon-acceso-lsass.png)
+[Sigma](detections/lsass_process_access.yml) · [SPL](queries/lsass_access.spl) · [T1003.001](https://attack.mitre.org/techniques/T1003/001/)
 
-*Composite of two regions from the same screenshot. It retains the visible filter and result count.*
+![Splunk table showing source processes, LSASS targets, and access masks](screenshots/21-blueteam-lsass-campos-acceso.png)
+
+*GrantedAccess values and the visible CallTrace segments provide context for individual accesses.*
 
 ### Kerberos
 
-The screenshots show separate samples. One shows `PreAuthType=2` and AES256 `0x12`. The other shows RC4 `0x17`. Confirming RC4 together with `PreAuthType=0`, or establishing a downgrade, requires additional evidence.
+In the historical RC4-filtered sample, visible Security 4768 rows show `TicketEncryptionType=0x17`, `PreAuthType=0`, and `Status=0x0` together. The count of 332 belongs to the RC4-filtered search. The screenshot supports those field combinations only in the visible rows. The [separate AES256 reference](screenshots/02-blueteam-kerberos-referencia-aes256.png) shows `0x12` and `PreAuthType=2`. The difference between samples does not establish a downgrade.
 
-![Kerberos sample with PreAuthType 2 and AES256 encryption 0x12](screenshots/02-blueteam-kerberos-referencia-aes256.png)
+[Sigma](detections/asrep_roasting_rc4.yml) · [SPL](queries/asrep_roasting.spl) · [T1558.004](https://attack.mitre.org/techniques/T1558/004/)
 
-*Continuous crop of two columns from the reference sample.*
+![Security 4768 results with RC4 and PreAuthType zero](screenshots/06-blueteam-kerberos-rc4-historico.png)
 
-![TicketEncryptionType column with RC4 0x17 rows](screenshots/06-blueteam-kerberos-rc4-historico.png)
-
-*Continuous crop of the RC4 sample, separate from the AES256 reference.*
+*The columns let readers check the values row by row. The counter belongs to the RC4 filter.*
 
 ### SharpHound
 
-The row retains a visible `SharpHound.exe` match in `CommandLine`. The event code is outside the crop. The Sysmon 11 branch requires file creation telemetry and can miss custom filenames.
+The historical search included `EventCode=1` and `11`. Its table projected one result with `SharpHound.exe` and omitted the event-code column. The current `_BloodHound.zip` file-creation branch still needs Sysmon 11 validation and can miss custom names. The historical console count of 3,603 was reported progress. The separate ZIP listing established seven JSON file types, with their contents awaiting verification.
 
-![Historical Splunk result with SharpHound.exe visible in CommandLine](screenshots/11-blueteam-sharphound-resultado-historico.png)
+[Sigma](detections/sharphound_enumeration.yml) · [SPL](queries/sharphound_enumeration.spl) · [T1087.002](https://attack.mitre.org/techniques/T1087/002/)
 
-*Composite of regions from a single screenshot, with masks over the path and other values.*
+![Historical SharpHound result with process columns](screenshots/11-blueteam-sharphound-resultado-historico.png)
 
-## 5. Hardening
+*The row preserves the SharpHound and PowerShell paths. The table omits the event code. The fictional account is visible, and the invocation options remain masked.*
 
-After the AD change, the query returned zero users with `DoesNotRequirePreAuth` in the queried scope. Verification against subsequent 4768 events is pending.
+## Hardening
 
-![Query showing a zero count for DoesNotRequirePreAuth after the change](screenshots/03-remediation-preautenticacion-recuento-posterior.png)
+Before the change, some accounts had `DoesNotRequirePreAuth` enabled. The later query for that property returned **zero** in the queried scope. A check against 4768 events after the change is still pending.
 
-*Composite of regions from one screenshot showing the queried property and the count.*
+![Active Directory query returning account rows before the change](screenshots/24-remediation-preautenticacion-antes.png)
 
-The evidence records a change of `RunAsPPL` to `1` and an access-denied message in a later attempt. Linking that failure to LSA Protection requires verifying that LSASS started protected and checking the attempt context, for example with WinInit 12. Credential Guard was outside this Windows 10 exercise. [LSA Protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection) · [Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure)
+*The prompt identifies the lab's generic administrator account. The Name and SamAccountName columns show the authorized fictional accounts. The earlier output shows a populated list and reports no total.*
 
-![RunAsPPL registry value set to 1 with confirmation of the operation](screenshots/04-remediation-lsa-runasppl-ajuste.png)
+![Active Directory query with Count equal to zero after the change](screenshots/03-remediation-preautenticacion-recuento-posterior.png)
 
-*Composite of regions from one screenshot showing the value and confirmation.*
+*The zero applies to the property check within the queried scope.*
 
-![Console showing access denied in a later Mimikatz attempt](screenshots/12-remediation-intento-posterior-denegado.png)
+The [configuration console](screenshots/04-remediation-lsa-runasppl-ajuste.png) records `RunAsPPL=1`. At a different point, the console showed access denied and Windows displayed a Microsoft Defender alert. The screenshot does not identify what triggered the alert, what action Defender took, or what caused the denial. Defender details for that attempt and WinInit 12 after restart remain pending. Credential Guard was outside the exercise. [LSA Protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection) · [Defender events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus) · [Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure).
 
-*Continuous crop with masks over the path and arguments. The cause of the denial remains unverified.*
+![Command window showing access denied beside a Windows Security notification](screenshots/12-remediation-intento-posterior-denegado.png)
 
-## Lessons from the lab
+*The screenshot preserves the executable name, the denial, and the Defender notification. The alert lacks the detail needed to attribute the block. Extraction arguments are masked.*
 
-The available channel and fields determine what a search can detect. SPL conversion helps check the logic, but source differences and local field extractions need to be checked against real events. Evaluating a hardening control calls for evidence of both the effective control state and a comparable follow-up attempt.
+## Validation
 
-## Credits and license
+| Check | Documented result | Pending |
+| --- | --- | --- |
+| Ingestion | Workstation Sysmon and DC01 Security in `ad_lab`. The 394 events and 61 matches came from separate searches. | Effective forwarder setup, add-ons, and `useACK`. |
+| Detections | Sigma CLI reported 0 rule or condition errors, 5 warnings, and 3 SPL conversions. | Test against representative events and confirm local field extractions, including the Sysmon 11 branch. |
+| Sysmon | Installation screenshot and illustrative XML fragment. | Full effective XML, impact of the fragment, and coverage. |
+| AD and LSA controls | Later count of zero, registry change, and observed denial. | Kerberos retest and cause of the denial. |
 
-Original lab, rules, and documentation by **Fabricio Quesada Araya**. The environment uses VirtualBox, Windows, BadBlood, Sysmon, and Splunk. The SwiftOnSecurity configuration is credited as a reference. The [MIT license](LICENSE) covers the author's licensable original contributions. Third-party screenshots, interfaces, trademarks, references, and tools remain subject to their applicable rights and licenses.
+The [Sigma review](detections/README.md) explains the warnings and differences between the Windows conversion sources and the lab's manual searches. The [61-match view](screenshots/07-telemetry-splunk-sysmon-operational.png) is retained as separate evidence.
+
+## Lessons
+
+A reachable port and a running service are intermediate checks. The source inventory let me see which channels actually reached the index. Keeping the query and time window with the table also made it easier to distinguish counts. Attributing a block requires records of the effective control and the specific attempt.
+
+## Credits
+
+Original lab, documentation, and rules by **Fabricio Quesada Araya**. Implementation and background references: [Oracle VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html) · [Microsoft AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-) · [BadBlood by Secframe](https://secframe.com/docs/badblood/whatisbadblood/) · [Microsoft Sysinternals Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) · [SwiftOnSecurity](https://github.com/SwiftOnSecurity/sysmon-config) · [Splunk Enterprise](https://help.splunk.com/en/splunk-enterprise/administer/install-and-upgrade/10.4/install-splunk-enterprise-on-linux-or-macos/install-on-linux). The [MIT license](LICENSE) covers the author's licensable original contributions. Third-party interfaces, screenshots, trademarks, references, and tools retain their applicable terms and rights.
